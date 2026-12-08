@@ -1,0 +1,26 @@
+import type { Account, TransactionKind } from './types';
+
+const currency = new Intl.NumberFormat('en-PH', {
+    style: 'currency',
+    currency: 'PHP',
+});
+
+export const formatMoney = (minor: number) => currency.format(minor / 100);
+
+export function moneyInput(minor: number): string {
+    const absolute = Math.abs(minor);
+    return `${minor < 0 ? '-' : ''}${Math.trunc(absolute / 100)}.${String(absolute % 100).padStart(2, '0')}`;
+}
+
+export function accountName(accounts: Account[], id: number | null): string {
+    const account = accounts.find((item) => item.id === id);
+    return account
+        ? `${account.nickname} (${account.provider})`
+        : 'Unknown account';
+}
+
+export const transactionLabels: Record<TransactionKind, string> = {
+    income: 'Income',
+    expense: 'Expense',
+    transfer: 'Transfer',
+};

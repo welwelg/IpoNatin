@@ -1,6 +1,10 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\FinanceController;
+use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\WorkspaceController;
 use App\Http\Controllers\WorkspaceInvitationController;
 use App\Http\Middleware\EnsureGoogleIdentity;
@@ -16,6 +20,7 @@ Route::get('invites/{token}', [WorkspaceInvitationController::class, 'show'])
     ->where('token', '[a-f0-9]{64}')->middleware('throttle:30,1')->name('workspace-invitations.show');
 
 Route::middleware(['auth', EnsureGoogleIdentity::class])->group(function () {
+    Route::get('finance', [FinanceController::class, 'index'])->name('finance.index');
     Route::get('workspace', [WorkspaceController::class, 'index'])->name('workspaces.index');
     Route::get('workspaces/create', [WorkspaceController::class, 'create'])->name('workspaces.create');
     Route::post('workspaces', [WorkspaceController::class, 'store'])
@@ -24,6 +29,14 @@ Route::middleware(['auth', EnsureGoogleIdentity::class])->group(function () {
         ->where('token', '[a-f0-9]{64}')->middleware('throttle:10,1')->name('workspace-invitations.accept');
 
     Route::middleware('can:view,workspace')->group(function () {
+        Route::scopeBindings()->group(function () {
+            Route::get('workspaces/{workspace}/finance', [FinanceController::class, 'show'])->name('finance.show');
+            Route::post('workspaces/{workspace}/accounts', [AccountController::class, 'store'])->name('workspaces.accounts.store');
+            Route::patch('workspaces/{workspace}/accounts/{account}', [AccountController::class, 'update'])->name('workspaces.accounts.update');
+            Route::post('workspaces/{workspace}/categories', [CategoryController::class, 'store'])->name('workspaces.categories.store');
+            Route::post('workspaces/{workspace}/transactions', [TransactionController::class, 'store'])->name('workspaces.transactions.store');
+            Route::patch('workspaces/{workspace}/transactions/{transaction}', [TransactionController::class, 'update'])->name('workspaces.transactions.update');
+        });
         Route::get('workspaces/{workspace}', [WorkspaceController::class, 'show'])->name('workspaces.show');
         Route::post('workspaces/{workspace}/invitations', [WorkspaceInvitationController::class, 'store'])
             ->middleware('throttle:10,1')->name('workspaces.invitations.store');

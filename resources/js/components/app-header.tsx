@@ -1,5 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { LayoutGrid, Menu, Users } from 'lucide-react';
+import { getActiveHeaderSection } from '@/components/app-header-navigation';
+import type { HeaderSection } from '@/components/app-header-navigation';
 import AppLogo from '@/components/app-logo';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -25,7 +27,6 @@ import {
     SheetTrigger,
 } from '@/components/ui/sheet';
 import { UserMenuContent } from '@/components/user-menu-content';
-import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useInitials } from '@/hooks/use-initials';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
@@ -36,24 +37,37 @@ type Props = {
     breadcrumbs?: BreadcrumbItem[];
 };
 
-const mainNavItems: NavItem[] = [
-    { title: 'Workspace', href: workspace(), icon: Users },
-    { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+const mainNavItems: (NavItem & { section: HeaderSection })[] = [
+    {
+        title: 'Dashboard',
+        href: dashboard(),
+        icon: LayoutGrid,
+        section: 'dashboard',
+    },
+    {
+        title: 'Workspace',
+        href: workspace(),
+        icon: Users,
+        section: 'workspace',
+    },
 ];
 
 export function AppHeader({ breadcrumbs = [] }: Props) {
-    const { auth } = usePage().props;
+    const {
+        props: { auth },
+        component,
+    } = usePage();
     const getInitials = useInitials();
-    const { isCurrentOrParentUrl } = useCurrentUrl();
+    const activeSection = getActiveHeaderSection(component);
     const navItems = mainNavItems.map((item) => ({
         ...item,
-        isActive: isCurrentOrParentUrl(item.href),
+        isActive: item.section === activeSection,
     }));
 
     return (
         <>
             <header className="border-b border-border">
-                <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-4 md:px-6">
+                <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-4 md:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
                     <div className="shrink-0 lg:hidden">
                         <Sheet>
                             <SheetTrigger asChild>
@@ -124,12 +138,12 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
 
                     <Link
                         href={dashboard()}
-                        className="flex min-w-0 items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        className="flex shrink-0 items-center justify-self-start rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
                         <AppLogo compact />
                     </Link>
 
-                    <div className="ml-4 hidden lg:flex">
+                    <div className="hidden lg:flex lg:justify-self-center">
                         <NavigationMenu aria-label="Main navigation">
                             <NavigationMenuList>
                                 {navItems.map((item) => (
@@ -161,7 +175,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                         </NavigationMenu>
                     </div>
 
-                    <div className="ml-auto shrink-0">
+                    <div className="ml-auto shrink-0 lg:ml-0 lg:justify-self-end">
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button

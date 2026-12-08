@@ -1,5 +1,44 @@
 # Changes
 
+## 2026-12-08 — F2 Accounts & Transactions
+
+Feature ID: **F2 — IN_PROGRESS**. Added manually tracked BPI, GoTyme, MariBank, GCash, Maya, Cash, and Custom accounts with nicknames and editable opening balances. The Dashboard links to the workspace finance screen. Reusable shadcn Cards show a generic Wallet icon, provider, nickname, and current tracked balance, using existing light/dark tokens and the 10px radius. Income/expense categories, transaction entry/edit dialogs, inclusive date/type/account/category filters, and 15-record pagination are available. History rows stack on phones.
+
+All finance endpoints reuse F1's Google-session middleware and workspace policy. Nested bindings, workspace-scoped reference validation, and composite foreign keys prevent cross-workspace references. Transfers save both principal ledger entries and any source-account fee in one database transaction. Edits replace every previous effect and preserve the original creator. Balances derive from opening balances and integer-centavo ledger sums; transfer principal and opening balances never enter income/expense totals. Fees count once as expenses.
+
+Confirmed F2 rules: PHP with up to two decimals, Asia/Manila calendar dates and monthly reporting, negative opening/tracked balances permitted, and fees charged to the source account. Monthly summaries cover the whole selected month independently of history filters. No bank integrations or real-money movement were added.
+
+Checks passed:
+
+- `php artisan test --compact tests/Feature/FinanceTest.php`: **48 passed, 899 assertions**. Tests cover both partners, all providers, balance/transaction edits, creator preservation, exact centavos, overdrafts, the documented transfer examples, fees and fee removal, workspace isolation, scoped filters and page 2, Manila month rollover, invalid-input preservation, and rollback after injected destination/fee storage failures on both create and edit.
+- Full suite with `F1_MYSQL_CONCURRENCY=1`: **115 passed, 2 existing disabled two-factor tests skipped, 1,238 assertions**. F1's isolated temporary MySQL databases also exercised the F2 migration. F2 balance/rollback tests use SQLite in memory. Dedicated concurrent F2 edit races on MySQL remain unrun.
+- After the final ledger indexes, the F2 suite and isolated F1 MySQL race tests passed again: **50 passed, 915 assertions**.
+- PHPStan (level unchanged), Pint, TypeScript, targeted frontend lint/format checks, and the frontend build passed. The existing optional `fontaine` build warning remains; dependencies were not changed.
+
+The first F2 test run hit an outdated frontend manifest; the build was refreshed and F2 HTTP tests were isolated from Vite. A later test exposed date-only filter bounds against SQLite timestamps; storing validated calendar dates without a datetime cast fixed it, and the affected suite passed.
+
+Applied only `2026_12_08_000254_create_accounts_table.php` to the verified local MySQL application database after checking `APP_ENV=local`, loopback host, and migration status. The four F2 tables are applied in batch 3; the existing F1 migration state is preserved. No application user, demo account, or financial record was created and no seeder was run.
+
+No connected browser is available. Live authenticated form submissions, dialog focus and validation, mobile overflow, and both-theme visual checks remain pending. The F2 spec and roadmap record this explicitly, and `docs/implemented.md` is unchanged. Existing F1 live Google verification remains pending; F3 and F4 stay PLANNED. Earlier header/logo edits and existing change-log content were preserved.
+
+## 2026-12-07 — iPONatin branding
+
+Confirmed the uploaded logo's exact filename: `public/iPONatin logo.png`. Kept that original file unchanged. Exported tightly cropped, transparent `brand-icon.png` and `brand-wordmark.png` assets from its existing pixels. The icon keeps its uploaded lime-and-charcoal artwork; the wordmark keeps its original lettering and aspect ratio, with its alpha used as a mask for the existing foreground token: charcoal in light mode and soft gray in dark mode.
+
+Replaced the starter mark in the shared `AppLogoIcon` and `AppLogo` components. Reused the full logo in the welcome page, mobile navigation sheet, and authentication layouts, including sign-in and workspace onboarding/invitation screens. The desktop topbar keeps a compact 32px icon and 100px wordmark; below 640px it shows the icon alone. The shared logo always retains the accessible name **iPONatin**. Page titles and the initial document title now use the same spelling. The alternative split authentication layout uses a neutral brand panel to keep the wordmark readable in both themes.
+
+Replaced `favicon.svg`, `favicon.ico`, and `apple-touch-icon.png` with the square icon alone. The SVG embeds the cropped raster artwork rather than inventing vector paths. The ICO contains 16, 32, and 48px PNG images; the Apple icon is 180px. Updated the existing head references with explicit sizes and a cache version.
+
+Checks passed:
+
+- `npm.cmd run build`, `npm.cmd run types:check`, targeted frontend lint, and formatting checks passed. The build retains the existing optional `fontaine` warning; dependencies were not changed.
+- Pixel comparisons confirm both cropped assets match their source regions exactly, preserve transparent corners, and retain their aspect ratios. A source hash confirms the uploaded PNG is unchanged. All three favicon formats decode successfully.
+- **60 production-build fixture cases** covered welcome, sign-in, workspace onboarding, invitation review, Dashboard, and Workspace at 320, 390, 768, 1024, and 1440px in light and dark modes. **Eight additional live cases** checked welcome and sign-in at 320 and 1440px in both themes. No horizontal overflow, clipped labels, overlapping header controls, stretched icons, or runtime errors were detected. Verified theme-specific wordmark colors, transparent logo containers, compact mobile branding, profile dropdown bounds, and mobile-sheet branding. Phone and desktop screenshots were visually reviewed.
+- A fresh Chrome profile loaded both versioned favicon resources with HTTP 200. The live welcome tab reports the title `iPONatin` and selects `/favicon.ico?v=iponatin-1` as its favicon; decoding that selected resource confirms the new lime-and-charcoal icon.
+- Source preservation checks retain global CSS/theme tokens, routes, authentication and workspace/invitation logic, feature specifications/statuses, dependencies, instructions, and skills. Edits are limited to branding components/layouts, welcome branding, document titles/head references, icon assets, and this log. Git status/diff is unavailable because the checkout has no `.git` directory.
+
+This is a branding-only change; no behavior tests were added. Browser checks use desktop Chrome viewport emulation, with fixtures for authenticated screens. Physical devices and live Google sign-in remain outside this verification; no application accounts or normal database records were changed.
+
 ## 2026-12-07 — Header app layout
 
 Switched `resources/js/layouts/app-layout.tsx` to the existing starter kit `app-header-layout`. Reused its header and shadcn NavigationMenu, Sheet, avatar, and profile dropdown. The topbar shows the Ipon Natin logo, Workspace and Dashboard links, and the profile menu on the right. Active links use the existing theme tokens and `aria-current`; Workspace stays selected on workspace detail routes. Phones and tablets use the compact mobile sheet, which closes after navigation. The signed-in layout no longer renders the desktop sidebar or its toggle. Removed the header's unused starter search and external shortcuts.

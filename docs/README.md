@@ -20,7 +20,7 @@ Flutter is planned for later. These feature specifications cover the web applica
 | ID  | Name                             | Status      | Dependencies | Specification                                                         |
 | --- | -------------------------------- | ----------- | ------------ | --------------------------------------------------------------------- |
 | F1  | Google Login & Partner Workspace | IN_PROGRESS | None         | [F1 specification](features/F1-google-login-and-partner-workspace.md) |
-| F2  | Accounts & Transactions          | PLANNED     | F1           | [F2 specification](features/F2-accounts-and-transactions.md)          |
+| F2  | Accounts & Transactions          | IN_PROGRESS | F1           | [F2 specification](features/F2-accounts-and-transactions.md)          |
 | F3  | Notifications                    | PLANNED     | F1, F2       | [F3 specification](features/F3-notifications.md)                      |
 | F4  | Budgets & Savings                | PLANNED     | F1, F2       | [F4 specification](features/F4-budgets-and-savings.md)                |
 
@@ -32,11 +32,17 @@ Track verified delivery in [Implemented](implemented.md) and dated work in [Chan
 
 F1 now has Socialite-backed Google sign-in, responsive workspace onboarding, equal workspace memberships, and email-bound, expiring, single-use invitation links with transactional acceptance. The welcome mockup and static preview remain intact. Server tests cover mocked OAuth callbacks, membership isolation, rollback, and MySQL races for the final member slot. The full suite passed 67 tests with two existing disabled two-factor tests skipped; the frontend build and configured static checks passed.
 
-F1 remains **IN_PROGRESS** because live Google consent/callback and the real two-account invitation flow are unverified. The four F1 migrations are applied to the verified local application database, without seeders or demo accounts. See the [F1 setup, callback URL, environment variable names, verification evidence, and remaining checks](features/F1-google-login-and-partner-workspace.md). No completion entry was added to [Implemented](implemented.md). Existing dependency-audit findings are recorded in that specification and remain outside this F1 change. F2–F4 remain PLANNED.
+F1 remains **IN_PROGRESS** because live Google consent/callback and the real two-account invitation flow are unverified. The four F1 migrations are applied to the verified local application database, without seeders or demo accounts. See the [F1 setup, callback URL, environment variable names, verification evidence, and remaining checks](features/F1-google-login-and-partner-workspace.md). No completion entry was added to [Implemented](implemented.md). Existing dependency-audit findings are recorded in that specification and remain outside this F1 change. At that F1 checkpoint, F2–F4 were still PLANNED; the current F2 state is recorded below.
+
+## Current F2 evidence — 2026-12-08
+
+F2 now includes manually tracked accounts for all seven providers, reusable account cards, shared income/expense categories, income, expenses, atomic transfers with optional source fees, edits, and filtered/paginated transaction history. It reuses F1's workspace policy and Google-session middleware, with scoped bindings and database constraints. Balances use integer centavos; transfer principal and opening balances are excluded from income/expense totals. The accepted rules are PHP currency, Asia/Manila dates, allowed negative tracked balances, and source-account fees.
+
+The 48 F2 server tests pass with 899 assertions; the full suite passes 115 tests with two existing disabled two-factor tests skipped, including F1's isolated local MySQL concurrency tests. PHPStan, Pint, frontend type/lint/format checks, and the build pass. F2 remains **IN_PROGRESS** because no connected browser is available to verify the new cards, dialogs, filters, pagination, and mobile rows in both themes. See the [F2 verification and pending browser checklist](features/F2-accounts-and-transactions.md). `implemented.md` remains unchanged. F3 and F4 remain **PLANNED**.
 
 ## Initial repository evidence
 
-Reviewed on 2026-11-30. At that time, all four features were PLANNED and their acceptance criteria were unchecked. The historical findings below are superseded for F1 by the current record above.
+Reviewed on 2026-11-30. At that time, all four features were PLANNED and their acceptance criteria were unchecked. The historical findings below are superseded for F1 and F2 by the current records above.
 
 - [Web routes](../routes/web.php), [settings routes](../routes/settings.php), and the [User model](../app/Models/User.php) contain starter authentication, settings, and dashboard foundations, with no partner workspace or financial domain implementation.
 - The [login page](../resources/js/pages/auth/login.tsx) and [authentication tests](../tests/Feature/Auth/AuthenticationTest.php) use email and password. They do not establish Google login or workspace membership.

@@ -6,16 +6,18 @@ export default function AppLogo({ compact = false }: { compact?: boolean }) {
         <span
             role="img"
             aria-label="iPONatin"
-            className="inline-flex shrink-0 items-center gap-2"
+            className="inline-flex shrink-0 items-center gap-1.5"
         >
             <AppLogoIcon className="size-8" alt="" aria-hidden="true" />
             <span
                 aria-hidden="true"
                 className={cn(
-                    "aspect-[1397/275] w-25 shrink-0 bg-foreground mask-[url('/brand-wordmark.png')] mask-contain mask-center mask-no-repeat",
+                    'shrink-0 text-lg leading-none font-semibold whitespace-nowrap text-foreground',
                     compact && 'hidden sm:block',
                 )}
-            />
+            >
+                iPONatin
+            </span>
         </span>
     );
 }

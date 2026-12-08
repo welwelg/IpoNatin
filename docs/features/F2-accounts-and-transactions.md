@@ -1,6 +1,6 @@
 # F2 — Accounts & Transactions
 
-Status: PLANNED
+Status: IN_PROGRESS
 
 [Roadmap](../README.md) · [Implemented](../implemented.md) · [Changes](../changes.md)
 
@@ -33,7 +33,13 @@ Accounts are manual records. Bank connections, automatic imports, and movement o
 - Editing that transfer to 250 with a source fee of 5 must produce balances 745 and 450 from the same starting balances, with only 5 in expenses. The original transfer and fee effects must not remain.
 - Amounts and totals must use consistent precision without floating-point drift. Opening balances establish starting balances and are not income.
 
-The currency, monthly reporting timezone, negative-balance policy, and fee-account selection must be settled and documented during implementation. The example above assumes the fee is charged to the source; it does not imply currency conversion support.
+Implementation rules confirmed on 2026-12-08:
+
+- Currency is PHP only. Inputs accept up to two decimal places and nine whole-number digits; stored amounts and balance calculations use integer centavos. Scientific notation and fractional centavos are rejected. No currency conversion is supported.
+- Transaction dates are calendar dates in Asia/Manila, stored as `YYYY-MM-DD`. The summary defaults to the current Manila month and can be changed explicitly. Date filters are inclusive.
+- Negative opening and tracked balances are allowed because these are manual records. Income, expense, and transfer amounts must be positive; fees must be zero or positive.
+- Any transfer fee is charged to the source account and must use a workspace expense category. A zero or omitted fee has no category or ledger effect.
+- Monthly totals cover the selected month across the workspace, independently of history filters. Account balances always include all saved activity, independently of date and history filters.
 
 ## Dependencies
 
@@ -41,17 +47,39 @@ The currency, monthly reporting timezone, negative-balance policy, and fee-accou
 
 ## Acceptance criteria
 
-- [ ] Both partners can create and use multiple accounts, including every listed type, with labels and opening balances.
-- [ ] Income and expenses record amount, date, note, creator, account, and category; transfers record their source, destination, creator, and any fee and expense category.
-- [ ] Account and category references are validated within the current workspace; outsiders cannot list, create, view, or edit its records.
-- [ ] A transfer updates both balances and its optional fee atomically; invalid input or a save failure leaves no partial transfer or fee effects.
-- [ ] Transfer principal is excluded from income and expense totals, fees count once as expenses, and opening balances are excluded from income.
-- [ ] History displays saved transactions and supports date, type, account, and category filters without exposing another workspace's records.
-- [ ] Editing income or expenses correctly replaces prior effects, including changes to amount, date, account, and category, while preserving the creator.
-- [ ] Editing a transfer or fee correctly replaces prior effects across old and new accounts and affected monthly totals, without double counting.
-- [ ] Balance and reporting tests cover opening balances, income, expenses, transfers with and without fees, edits, and rollback on failure using explicit expected amounts.
-- [ ] Currency, precision, reporting timezone, negative-balance behavior, and fee-account rules are documented and their applicable checks pass before completion.
+- [x] Both partners can create and use multiple accounts, including every listed type, with labels and opening balances.
+- [x] Income and expenses record amount, date, note, creator, account, and category; transfers record their source, destination, creator, and any fee and expense category.
+- [x] Account and category references are validated within the current workspace; outsiders cannot list, create, view, or edit its records.
+- [x] A transfer updates both balances and its optional fee atomically; invalid input or a save failure leaves no partial transfer or fee effects.
+- [x] Transfer principal is excluded from income and expense totals, fees count once as expenses, and opening balances are excluded from income.
+- [x] History displays saved transactions and supports date, type, account, and category filters without exposing another workspace's records.
+- [x] Editing income or expenses correctly replaces prior effects, including changes to amount, date, account, and category, while preserving the creator.
+- [x] Editing a transfer or fee correctly replaces prior effects across old and new accounts and affected monthly totals, without double counting.
+- [x] Balance and reporting tests cover opening balances, income, expenses, transfers with and without fees, edits, and rollback on failure using explicit expected amounts.
+- [x] Currency, precision, reporting timezone, negative-balance behavior, and fee-account rules are documented and their applicable checks pass before completion.
+- [ ] Browser verification confirms the reusable account cards, forms, filters, pagination, and stacked mobile transaction rows work without clipping or horizontal scrolling in light and dark themes.
 
-## Initial evidence
+## Implementation and verification — 2026-12-08
+
+The Dashboard links to **Accounts & transactions**. `/finance` redirects the signed-in Google user to their workspace's finance screen, or F1 onboarding when they have no membership. Every finance route reuses F1's Google-session middleware and `WorkspacePolicy::view`; scoped nested bindings and workspace-constrained validation reject foreign records. Database composite foreign keys also keep account, category, transaction, and ledger references in the same workspace. F1's existing routes and permissions are preserved.
+
+- [Models](../../app/Models/) and the [additive F2 migration](../../database/migrations/2026_12_08_000254_create_accounts_table.php) define accounts, income/expense categories, transaction records, and signed ledger entries. Opening balances are separate from activity. Account nicknames and opening balances can be edited.
+- [SaveTransaction](../../app/Actions/Finance/SaveTransaction.php) saves or replaces the header and all ledger effects inside one database transaction, serializes workspace writes with a row lock, and retains the original creator. A transfer creates two principal entries plus an expense entry only when a fee exists. Balances are derived from the opening balance plus ledger sums, with no mutable balance cache.
+- [FinanceOverview](../../app/Actions/Finance/FinanceOverview.php) supplies current balances, monthly totals, scoped categories, and history ordered by date and ID, paginated at 15 records. Account filters include either transfer side; category filters include fee categories. Pagination preserves filters.
+- The [finance screen and feature components](../../resources/js/pages/finance/) use existing shadcn Cards, dialogs, Selects, inputs, buttons, semantic theme tokens, and the existing 10px radius. Cards show a generic Wallet icon, provider, nickname, and tracked balance. History uses stacked rows on narrow screens. Pure formatting and money display helpers stay outside the page component.
+
+Verification:
+
+- `php artisan test --compact tests/Feature/FinanceTest.php`: **48 passed, 899 assertions**. Coverage includes both equal members and every provider, opening balances and edits, precise centavos, overdrafts, original creator preservation, cross-workspace requests/references, date/type/account/category filters, page 2, Manila month rollover, the explicit transfer/edit examples, fee removal, transaction type changes, and injected storage failures during destination and fee insertion on both create and edit.
+- After the final ledger indexes were added, the focused F2 suite plus F1's isolated MySQL race tests passed again: **50 passed, 915 assertions**.
+- Full suite with `F1_MYSQL_CONCURRENCY=1`: **115 passed, 2 existing disabled two-factor tests skipped, 1,238 assertions**. F1's concurrency tests use isolated temporary local MySQL databases and successfully run the F2 schema there; the F2 balance/rollback cases run on SQLite in memory. Concurrent F2 writes have not been separately race-tested on MySQL.
+- `php vendor/bin/phpstan analyse --no-progress --error-format=table`, `php vendor/bin/pint --dirty --format agent`, `npm.cmd run types:check`, targeted `vp lint`/format checks, and `npm.cmd run build` passed. The existing optional `fontaine` build warning remains; dependencies were not changed.
+- No connected browser is available in this session. Authenticated browser submissions, dialog focus/validation, mobile overflow, and both-theme visual rendering remain unverified. Source inspection and builds do not substitute for these checks, so F2 stays **IN_PROGRESS** and `implemented.md` is unchanged.
+
+The F2 migration was applied with `php artisan migrate --path=database/migrations/2026_12_08_000254_create_accounts_table.php --no-interaction` to the verified **local** MySQL database (`APP_ENV=local`, loopback host). `migrate:status` confirms F1's four migrations remain applied and F2 is applied as batch 3. No seeder, demo account, or financial record was created in the application database. Other environments must apply the committed migration before using F2.
+
+No bank connection, real money movement, F3 notification, or F4 budget/savings behavior was added.
+
+## Initial evidence (2026-11-30)
 
 The [models](../../app/Models/), [migrations](../../database/migrations/), [routes](../../routes/web.php), and [tests](../../tests/) contain starter functionality, with no financial account, category, transaction, transfer, or balance calculation implementation or tests identified. No F2 acceptance criteria have been verified.
