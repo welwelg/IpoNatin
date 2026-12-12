@@ -24,6 +24,7 @@ export default function Finance({
     accounts,
     categories,
     providers,
+    goals,
     transactions,
     filters,
     summary,
@@ -78,7 +79,7 @@ export default function Finance({
                 <dl className="grid min-w-0 gap-3 sm:grid-cols-3">
                     <div className="rounded-lg border p-3">
                         <dt className="text-sm text-muted-foreground">
-                            Total tracked balance
+                            Total funds
                         </dt>
                         <dd className="text-xl font-semibold">
                             {formatMoney(summary.balance_minor)}
@@ -114,7 +115,7 @@ export default function Finance({
                             start tracking.
                         </p>
                     ) : (
-                        <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
                             {accounts.map((account) => (
                                 <AccountCard
                                     key={account.id}
@@ -140,6 +141,7 @@ export default function Finance({
                             workspaceId={workspace.id}
                             accounts={accounts}
                             categories={categories}
+                            goals={goals}
                             filters={filters}
                             month={summary.month}
                         />
@@ -150,6 +152,7 @@ export default function Finance({
                             fees count once as expenses.
                         </p>
                         <TransactionHistory
+                            workspaceId={workspace.id}
                             transactions={transactions}
                             accounts={accounts}
                             categories={categories}

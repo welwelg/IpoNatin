@@ -6,7 +6,13 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['workspace_id', 'account_id', 'kind', 'amount_minor'])]
+/**
+ * @property int|null $account_id
+ * @property int|null $savings_goal_id
+ * @property string $kind
+ * @property int $amount_minor
+ */
+#[Fillable(['workspace_id', 'account_id', 'savings_goal_id', 'kind', 'amount_minor'])]
 class TransactionEntry extends Model
 {
     public $timestamps = false;

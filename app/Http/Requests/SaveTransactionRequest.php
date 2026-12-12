@@ -25,7 +25,7 @@ class SaveTransactionRequest extends FormRequest
         $isTransfer = $this->input('kind') === 'transfer';
 
         return [
-            'kind' => ['required', Rule::in(Transaction::KINDS)],
+            'kind' => ['required', Rule::in(Transaction::ORDINARY_KINDS)],
             'account_id' => ['required', 'integer', Rule::exists('accounts', 'id')->where('workspace_id', $workspaceId)],
             'destination_account_id' => [Rule::excludeIf(! $isTransfer), 'required', 'integer', 'different:account_id', Rule::exists('accounts', 'id')->where('workspace_id', $workspaceId)],
             'category_id' => [Rule::excludeIf($isTransfer), 'required', 'integer', Rule::exists('categories', 'id')->where('workspace_id', $workspaceId)->where('kind', $this->input('kind'))],

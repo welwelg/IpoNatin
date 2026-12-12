@@ -12,12 +12,14 @@ export default function HistoryFilters({
     workspaceId,
     accounts,
     categories,
+    goals,
     filters,
     month,
 }: {
     workspaceId: number;
     accounts: Account[];
     categories: Category[];
+    goals: { id: number; name: string }[];
     filters: Filters;
     month: string;
 }) {
@@ -61,6 +63,21 @@ export default function HistoryFilters({
                             }
                             allLabel="All accounts"
                             error={errors.account_id}
+                        />
+                        <SelectField
+                            name="savings_goal_id"
+                            label="Savings goal"
+                            options={goals.map((goal) => ({
+                                value: String(goal.id),
+                                label: goal.name,
+                            }))}
+                            defaultValue={
+                                filters.savings_goal_id
+                                    ? String(filters.savings_goal_id)
+                                    : undefined
+                            }
+                            allLabel="All goals"
+                            error={errors.savings_goal_id}
                         />
                         <SelectField
                             name="category_id"

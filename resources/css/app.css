@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-
 @import 'tw-animate-css';
 
 @source '../views';
@@ -38,11 +37,21 @@
 
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
+    --color-balance-soft: color-mix(in srgb, var(--lime) 18%, var(--soft-gray));
+    --color-savings-soft: color-mix(in srgb, var(--lime) 35%, var(--soft-gray));
 
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
     --color-warning: var(--warning);
     --color-overlay: var(--charcoal);
+    --color-account-on-strong: var(--soft-gray);
+    --color-account-ink: var(--account-ink);
+    --color-account-foreground: var(--account-card-foreground);
+    --color-account-pattern: var(--account-card-pattern);
+    --color-account-chip: var(--account-chip);
+    --color-savings-jar-outline: var(--charcoal);
+    --color-savings-jar-glass: var(--savings-jar-glass);
+    --color-savings-jar-coin: var(--savings-jar-coin);
 
     --color-border: var(--border);
     --color-input: var(--input);
@@ -69,6 +78,31 @@
     --soft-gray: #f3f4f6;
     --charcoal: #1f2937;
     --lime: #a3e635;
+    --account-chip: #d6bf78;
+    --account-ink: #111827;
+    --account-neutral-start: #101426;
+    --account-neutral-end: #1f253b;
+    --account-neutral-pattern: #2b3147;
+    --account-cash-start: #ffffff;
+    --account-cash-end: #f4f0ef;
+    --account-cash-pattern: #e9e7e7;
+    --account-maribank-start: #ff6a00;
+    --account-maribank-end: #ffa300;
+    --account-maribank-pattern: #f35b00;
+    --account-gcash-start: #20cdcb;
+    --account-gcash-end: #5b79f4;
+    --account-gcash-pattern: #6682f6;
+    --account-gotyme-start: #13ceba;
+    --account-gotyme-end: #16b4b6;
+    --account-gotyme-pattern: #0da79a;
+    --account-bpi-start: #ff454b;
+    --account-bpi-end: #ff242f;
+    --account-bpi-pattern: #ff6267;
+    --account-maya-start: #77df22;
+    --account-maya-end: #2bdb53;
+    --account-maya-pattern: #a5e22b;
+    --savings-jar-glass: #edf6e5;
+    --savings-jar-coin: #f6d64a;
 
     --background: var(--soft-gray);
     --foreground: var(--charcoal);
@@ -137,6 +171,224 @@
 }
 
 @layer components {
+    .virtual-account-card {
+        --account-card-start: var(--account-neutral-start);
+        --account-card-end: var(--account-neutral-end);
+        --account-card-pattern: var(--account-neutral-pattern);
+        --account-card-foreground: var(--soft-gray);
+        background: linear-gradient(
+            120deg,
+            var(--account-card-start),
+            var(--account-card-end)
+        );
+    }
+
+    .virtual-account-card[data-provider='Cash'] {
+        --account-card-start: var(--account-cash-start);
+        --account-card-end: var(--account-cash-end);
+        --account-card-pattern: var(--account-cash-pattern);
+        --account-card-foreground: var(--account-ink);
+    }
+
+    .virtual-account-card[data-provider='MariBank'] {
+        --account-card-start: var(--account-maribank-start);
+        --account-card-end: var(--account-maribank-end);
+        --account-card-pattern: var(--account-maribank-pattern);
+        --account-card-foreground: var(--account-ink);
+    }
+
+    .virtual-account-card[data-provider='GCash'] {
+        --account-card-start: var(--account-gcash-start);
+        --account-card-end: var(--account-gcash-end);
+        --account-card-pattern: var(--account-gcash-pattern);
+        --account-card-foreground: var(--account-ink);
+    }
+
+    .virtual-account-card[data-provider='GoTyme'] {
+        --account-card-start: var(--account-gotyme-start);
+        --account-card-end: var(--account-gotyme-end);
+        --account-card-pattern: var(--account-gotyme-pattern);
+        --account-card-foreground: var(--account-ink);
+    }
+
+    .virtual-account-card[data-provider='BPI'] {
+        --account-card-start: var(--account-bpi-start);
+        --account-card-end: var(--account-bpi-end);
+        --account-card-pattern: var(--account-bpi-pattern);
+        --account-card-foreground: var(--account-ink);
+    }
+
+    .virtual-account-card[data-provider='Maya'] {
+        --account-card-start: var(--account-maya-start);
+        --account-card-end: var(--account-maya-end);
+        --account-card-pattern: var(--account-maya-pattern);
+        --account-card-foreground: var(--account-ink);
+    }
+
+    .account-wallet-viewport {
+        --wallet-card-step: 3.25rem;
+        --wallet-front-y: calc(var(--wallet-card-step) * 2);
+        display: grid;
+        isolation: isolate;
+        min-width: 0;
+        padding: 0 24px var(--wallet-front-y) 0;
+        touch-action: pan-y pinch-zoom;
+        user-select: none;
+        cursor: grab;
+    }
+
+    .account-wallet-viewport[data-depth='1'] {
+        --wallet-front-y: var(--wallet-card-step);
+    }
+
+    .account-wallet-layer {
+        grid-area: 1 / 1;
+        min-width: 0;
+        pointer-events: none;
+        transform: translate(24px, 0) scale(0.94);
+        transform-origin: top left;
+        opacity: 0;
+        visibility: hidden;
+        z-index: 0;
+        transition:
+            transform 320ms ease,
+            opacity 320ms ease,
+            visibility 320ms,
+            z-index 320ms;
+    }
+
+    .account-wallet-layer[data-position='0'] {
+        transform: translate(var(--wallet-drag-x, 0px), var(--wallet-front-y));
+        opacity: 1;
+        visibility: visible;
+        z-index: 3;
+    }
+
+    .account-wallet-layer[data-position='1'] {
+        transform: translate(
+            12px,
+            calc(var(--wallet-front-y) - var(--wallet-card-step))
+        );
+        opacity: 1;
+        visibility: visible;
+        z-index: 2;
+    }
+
+    .account-wallet-layer[data-position='2'] {
+        transform: translate(24px, 0);
+        opacity: 1;
+        visibility: visible;
+        z-index: 1;
+    }
+
+    .account-wallet-viewport[data-dragging='true'] {
+        cursor: grabbing;
+    }
+
+    .account-wallet-viewport[data-dragging='true']
+        > .account-wallet-layer[data-position='0'] {
+        transition: none;
+    }
+
+    .account-wallet-viewport[data-single='true'] {
+        --wallet-front-y: 0px;
+        padding: 0;
+        cursor: auto;
+        user-select: auto;
+    }
+
+    .account-wallet-viewport[data-single='true'] > .account-wallet-layer {
+        transform: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .account-wallet-layer {
+            transition: none;
+        }
+
+        .account-wallet-layer[data-position='0'] {
+            transform: translate(0, var(--wallet-front-y));
+        }
+
+        .account-wallet-viewport[data-single='true'] > .account-wallet-layer {
+            transform: none;
+        }
+    }
+
+    .savings-banknote {
+        transform-box: view-box;
+        transform-origin: 100px 100px;
+    }
+
+    .savings-banknote-back {
+        --bill-shift: -5px;
+        --bill-lift: -12px;
+        --bill-turn: -6deg;
+    }
+
+    .savings-banknote-middle {
+        --bill-shift: 5px;
+        --bill-lift: -9px;
+        --bill-turn: 6deg;
+    }
+
+    .savings-banknote-front {
+        --bill-shift: 0px;
+        --bill-lift: -6px;
+        --bill-turn: -2deg;
+    }
+
+    @keyframes goal-reached {
+        0% {
+            transform: scale(0.98);
+        }
+        50% {
+            transform: scale(1.03);
+        }
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .goal-reached {
+            animation: goal-reached 600ms ease-out 1;
+        }
+        .savings-banknotes[data-celebrate='true'] > .savings-banknote {
+            animation: savings-banknote-lift 700ms ease-in-out 1;
+        }
+
+        .savings-banknotes[data-celebrate='true'] > .savings-banknote-middle {
+            animation-delay: 90ms;
+        }
+
+        .savings-banknotes[data-celebrate='true'] > .savings-banknote-front {
+            animation-delay: 180ms;
+        }
+    }
+
+    @keyframes savings-banknote-lift {
+        0%,
+        100% {
+            transform: translate(0, 0) rotate(0deg);
+        }
+
+        45% {
+            transform: translate(var(--bill-shift), var(--bill-lift))
+                rotate(var(--bill-turn));
+        }
+    }
+
+    .accounts-carousel-viewport,
+    .savings-goals-scroll {
+        scrollbar-width: none;
+    }
+
+    .accounts-carousel-viewport::-webkit-scrollbar,
+    .savings-goals-scroll::-webkit-scrollbar {
+        display: none;
+    }
+
     #nprogress {
         pointer-events: none;
     }

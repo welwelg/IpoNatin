@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $nickname
  * @property int $opening_balance_minor
  * @property int|null $entries_sum_amount_minor
+ * @property int|null $allocations_sum_amount_minor
  */
 #[Fillable(['provider', 'nickname', 'opening_balance_minor'])]
 class Account extends Model
@@ -35,6 +36,12 @@ class Account extends Model
     public function entries(): HasMany
     {
         return $this->hasMany(TransactionEntry::class);
+    }
+
+    /** @return HasMany<SavingsAllocation, $this> */
+    public function allocations(): HasMany
+    {
+        return $this->hasMany(SavingsAllocation::class);
     }
 
     /** @return array<string, string> */

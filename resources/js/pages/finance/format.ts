@@ -23,4 +23,9 @@ export const transactionLabels: Record<TransactionKind, string> = {
     income: 'Income',
     expense: 'Expense',
     transfer: 'Transfer',
+    savings_in: 'Savings In',
+    savings_out: 'Savings Out',
+    savings_purchase: 'Savings Purchase',
+    savings_opening: 'Migrated opening savings',
+    savings_reversal: 'Savings reversal',
 };

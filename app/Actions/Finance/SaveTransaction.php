@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Gate;
  */
 class SaveTransaction
 {
+    public function __construct(private AccountBalances $balances) {}
+
     /** @param TransactionData $data */
     public function handle(Workspace $workspace, User $user, array $data, ?Transaction $transaction = null): Transaction
     {
@@ -20,6 +22,7 @@ class SaveTransaction
 
         return DB::transaction(function () use ($workspace, $user, $data, $transaction): Transaction {
             Workspace::query()->whereKey($workspace->id)->lockForUpdate()->firstOrFail();
+            Gate::forUser($user)->authorize('view', $workspace);
             $isTransfer = $data['kind'] === 'transfer';
             $amount = Money::toMinor($data['amount']);
             $fee = $isTransfer ? Money::toMinor($data['fee'] ?? '0') : 0;
@@ -34,6 +37,13 @@ class SaveTransaction
                 $record->created_by = $user->id;
             } else {
                 $record = $workspace->transactions()->lockForUpdate()->findOrFail($transaction->id);
+                abort_unless(in_array($record->kind, Transaction::ORDINARY_KINDS, true), 422, 'Savings history is immutable. Use a linked reversal.');
+                DB::table('transaction_revisions')->insert([
+                    'workspace_id' => $workspace->id, 'transaction_id' => $record->id,
+                    'changed_by' => $user->id, 'member_name' => $user->name,
+                    'snapshot' => json_encode(['transaction' => $record->getAttributes(), 'entries' => $record->entries()->get()->toArray()], JSON_THROW_ON_ERROR),
+                    'recorded_at' => now(),
+                ]);
             }
 
             $record->fill([
@@ -72,6 +82,8 @@ class SaveTransaction
                     'amount_minor' => -$fee,
                 ]);
             }
+
+            $this->balances->assertSavingsSupported($workspace, 'amount');
 
             return $record;
         }, 3);

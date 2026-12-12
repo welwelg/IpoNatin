@@ -52,9 +52,13 @@ export default function TransactionForm({
                     <SelectField
                         name="kind"
                         label="Type"
-                        options={Object.entries(transactionLabels).map(
-                            ([value, label]) => ({ value, label }),
-                        )}
+                        options={Object.entries(transactionLabels)
+                            .map(([value, label]) => ({ value, label }))
+                            .filter(({ value }) =>
+                                ['income', 'expense', 'transfer'].includes(
+                                    value,
+                                ),
+                            )}
                         value={kind}
                         onValueChange={(value) =>
                             setKind(value as TransactionKind)

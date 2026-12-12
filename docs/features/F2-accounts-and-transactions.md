@@ -1,6 +1,8 @@
 # F2 — Accounts & Transactions
 
-Status: IN_PROGRESS
+**F5 integration — 2026-12-12:** [F5](F5-savings-transactions-and-goal-lifecycle.md) extends the existing ledger/history with real goal-side postings, immutable savings snapshots, linked reversals and ordinary-transaction revision audits. Converted-workspace total funds include accounts plus current goal funds. Existing F2 principal/fee/month rules and historical completion evidence remain intact; edits cannot overdraw an account that supports a currently funded goal.
+
+Status: IMPLEMENTED
 
 [Roadmap](../README.md) · [Implemented](../implemented.md) · [Changes](../changes.md)
 
@@ -47,6 +49,8 @@ Implementation rules confirmed on 2026-12-08:
 
 ## Acceptance criteria
 
+The criteria below retain F2's existing implementation evidence. The planned extension is described separately and does not advance any F5 acceptance criterion.
+
 - [x] Both partners can create and use multiple accounts, including every listed type, with labels and opening balances.
 - [x] Income and expenses record amount, date, note, creator, account, and category; transfers record their source, destination, creator, and any fee and expense category.
 - [x] Account and category references are validated within the current workspace; outsiders cannot list, create, view, or edit its records.
@@ -57,7 +61,7 @@ Implementation rules confirmed on 2026-12-08:
 - [x] Editing a transfer or fee correctly replaces prior effects across old and new accounts and affected monthly totals, without double counting.
 - [x] Balance and reporting tests cover opening balances, income, expenses, transfers with and without fees, edits, and rollback on failure using explicit expected amounts.
 - [x] Currency, precision, reporting timezone, negative-balance behavior, and fee-account rules are documented and their applicable checks pass before completion.
-- [ ] Browser verification confirms the reusable account cards, forms, filters, pagination, and stacked mobile transaction rows work without clipping or horizontal scrolling in light and dark themes.
+- [x] Browser verification confirms the reusable account cards, forms, filters, pagination, and stacked mobile transaction rows work without clipping or horizontal scrolling in light and dark themes. Completion is **user-reported**, not independently observed in this session.
 
 ## Implementation and verification — 2026-12-08
 
@@ -74,11 +78,19 @@ Verification:
 - After the final ledger indexes were added, the focused F2 suite plus F1's isolated MySQL race tests passed again: **50 passed, 915 assertions**.
 - Full suite with `F1_MYSQL_CONCURRENCY=1`: **115 passed, 2 existing disabled two-factor tests skipped, 1,238 assertions**. F1's concurrency tests use isolated temporary local MySQL databases and successfully run the F2 schema there; the F2 balance/rollback cases run on SQLite in memory. Concurrent F2 writes have not been separately race-tested on MySQL.
 - `php vendor/bin/phpstan analyse --no-progress --error-format=table`, `php vendor/bin/pint --dirty --format agent`, `npm.cmd run types:check`, targeted `vp lint`/format checks, and `npm.cmd run build` passed. The existing optional `fontaine` build warning remains; dependencies were not changed.
-- No connected browser is available in this session. Authenticated browser submissions, dialog focus/validation, mobile overflow, and both-theme visual rendering remain unverified. Source inspection and builds do not substitute for these checks, so F2 stays **IN_PROGRESS** and `implemented.md` is unchanged.
+- At the initial implementation checkpoint, no connected browser was available and F2 remained IN_PROGRESS. On 2026-12-08 the user reported completion of the remaining F2 browser QA. That evidence is recorded as **user-reported**; the agent did not rerun or independently observe those browser checks. No device matrix, screenshots, or additional browser-test counts are asserted.
+
+All F2 acceptance criteria are now recorded as satisfied using the passing server tests and the user-reported browser QA. F2 is **IMPLEMENTED** as of 2026-12-08. F4's new availability labels and savings reservation guards are separate integration work: the original F2 calculations and transaction tests remain covered, while F4 visual QA is still pending.
 
 The F2 migration was applied with `php artisan migrate --path=database/migrations/2026_12_08_000254_create_accounts_table.php --no-interaction` to the verified **local** MySQL database (`APP_ENV=local`, loopback host). `migrate:status` confirms F1's four migrations remain applied and F2 is applied as batch 3. No seeder, demo account, or financial record was created in the application database. Other environments must apply the committed migration before using F2.
 
 No bank connection, real money movement, F3 notification, or F4 budget/savings behavior was added.
+
+## Planned F5 integration — 2026-12-11
+
+[F5 — Savings Transactions & Goal Lifecycle](F5-savings-transactions-and-goal-lifecycle.md) is **PLANNED** and depends on F1/F2/F4. It will extend the existing ledger and transaction history with Savings In (account → goal), Savings Out (goal → account), and Savings Purchase (goal → expense), including effective date/time and responsible-member attribution. Savings In will reduce account card balances; Savings Out will increase destination balances; direct goal purchases will count once toward expenses and applicable budgets. Internal savings principal must not count as income or expense. Bank-to-cash withdrawals remain regular F2 account transfers, including existing fee rules.
+
+Today's F2 account-only transaction schema, supported kinds, balance formula, and historical acceptance records remain unchanged by this specification. F5-06 defines the future shared account-plus-goal accounting contract; F5-07 gates the safe conversion of F4 reservations, legacy history compatibility, and verified total-funds conservation. No F5 behavior is claimed by F2's checked criteria. [F3 notifications](F3-notifications.md) are planned after F5 so the new committed movement types can be included.
 
 ## Initial evidence (2026-11-30)
 

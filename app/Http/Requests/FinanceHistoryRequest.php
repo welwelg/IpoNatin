@@ -25,6 +25,7 @@ class FinanceHistoryRequest extends FormRequest
         return [
             'kind' => ['nullable', Rule::in(Transaction::KINDS)],
             'account_id' => ['nullable', 'integer', Rule::exists('accounts', 'id')->where('workspace_id', $workspaceId)],
+            'savings_goal_id' => ['nullable', 'integer', Rule::exists('savings_goals', 'id')->where('workspace_id', $workspaceId)],
             'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->where('workspace_id', $workspaceId)],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', Rule::when($this->filled('from'), 'after_or_equal:from')],

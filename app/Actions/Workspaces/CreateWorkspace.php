@@ -21,6 +21,7 @@ class CreateWorkspace
             }
 
             $workspace = Workspace::query()->create(['name' => $name]);
+            $workspace->forceFill(['savings_version' => 2])->save();
             $workspace->memberships()->create(['user_id' => $member->id]);
 
             return $workspace;

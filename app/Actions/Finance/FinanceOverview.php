@@ -4,30 +4,27 @@ namespace App\Actions\Finance;
 
 use App\Models\Account;
 use App\Models\Transaction;
-use App\Models\TransactionEntry;
 use App\Models\Workspace;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 class FinanceOverview
 {
+    public function __construct(private AccountBalances $balances, private MonthlyActivity $activity) {}
+
     /**
-     * @param  array{kind?: string|null, account_id?: int|string|null, category_id?: int|string|null, from?: string|null, to?: string|null, month?: string|null, page?: int|string|null}  $filters
+     * @param  array{kind?: string|null, account_id?: int|string|null, savings_goal_id?: int|string|null, category_id?: int|string|null, from?: string|null, to?: string|null, month?: string|null, page?: int|string|null}  $filters
      * @return array<string, mixed>
      */
     public function handle(Workspace $workspace, array $filters): array
     {
         return DB::transaction(function () use ($workspace, $filters): array {
-            $accounts = $workspace->accounts()->withSum('entries', 'amount_minor')->orderBy('nickname')->orderBy('id')->get()
-                ->map(fn (Account $account): array => [
-                    'id' => $account->id,
-                    'provider' => $account->provider,
-                    'nickname' => $account->nickname,
-                    'opening_balance_minor' => $account->opening_balance_minor,
-                    'balance_minor' => $account->opening_balance_minor + (int) $account->entries_sum_amount_minor,
-                ]);
-            $history = $workspace->transactions()->with('creator:id,name');
+            $workspace->refresh();
+            $accounts = $this->balances->handle($workspace);
+            $history = $workspace->transactions()->with(['creator:id,name', 'reversals']);
+            if (! empty($filters['savings_goal_id'])) {
+                $history->where('savings_goal_id', $filters['savings_goal_id']);
+            }
 
             if (! empty($filters['kind'])) {
                 $history->where('kind', $filters['kind']);
@@ -45,35 +42,22 @@ class FinanceOverview
                 $history->where('occurred_on', '<=', $filters['to']);
             }
 
-            $month = CarbonImmutable::createFromFormat('!Y-m', $filters['month'] ?? now('Asia/Manila')->format('Y-m'), 'Asia/Manila');
-            $entries = TransactionEntry::query()->where('workspace_id', $workspace->id)
-                ->whereHas('transaction', fn (Builder $query) => $query
-                    ->whereBetween('occurred_on', [$month->startOfMonth()->toDateString(), $month->endOfMonth()->toDateString()]));
+            $activity = $this->activity->handle($workspace, $filters['month'] ?? null);
 
             return [
                 'workspace' => ['id' => $workspace->id, 'name' => $workspace->name],
                 'accounts' => $accounts,
                 'providers' => Account::PROVIDERS,
+                'goals' => $workspace->savingsGoals()->orderBy('name')->get(['id', 'name']),
                 'categories' => $workspace->categories()->orderBy('name')->orderBy('id')->get(['id', 'name', 'kind']),
-                'transactions' => $history->orderByDesc('occurred_on')->orderByDesc('id')->paginate(15)->withQueryString()->through(fn (Transaction $transaction): array => [
-                    'id' => $transaction->id,
-                    'kind' => $transaction->kind,
-                    'account_id' => $transaction->account_id,
-                    'destination_account_id' => $transaction->destination_account_id,
-                    'category_id' => $transaction->category_id,
-                    'fee_category_id' => $transaction->fee_category_id,
-                    'amount_minor' => $transaction->amount_minor,
-                    'fee_minor' => $transaction->fee_minor,
-                    'occurred_on' => $transaction->occurred_on,
-                    'note' => $transaction->note,
-                    'creator' => $transaction->creator->name ?? 'Former member',
-                ]),
+                'transactions' => $history->orderByDesc('occurred_on')->orderByDesc('effective_at')->orderByDesc('id')->paginate(15)->withQueryString()->through(fn (Transaction $transaction): array => $transaction->activityData()),
                 'filters' => $filters,
                 'summary' => [
-                    'month' => $month->format('Y-m'),
-                    'income_minor' => (int) (clone $entries)->where('kind', 'income')->sum('amount_minor'),
-                    'expense_minor' => -(int) (clone $entries)->where('kind', 'expense')->sum('amount_minor'),
-                    'balance_minor' => $accounts->sum('balance_minor'),
+                    'month' => $activity['month'],
+                    'income_minor' => $activity['income_minor'],
+                    'expense_minor' => $activity['expense_minor'],
+                    'balance_minor' => $accounts->sum('balance_minor') + ($workspace->savings_version === 2 ? (int) $workspace->savingsGoals()->withSum('entries', 'amount_minor')->get()->sum('entries_sum_amount_minor') : 0),
+                    'available_minor' => $accounts->sum('available_minor'),
                 ],
                 'today' => now('Asia/Manila')->toDateString(),
             ];
