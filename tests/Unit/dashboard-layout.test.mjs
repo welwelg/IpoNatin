@@ -66,7 +66,7 @@ function render(component, props) {
     );
 }
 
-test('keeps one visible percentage and saved/target copy per goal with accessible pencil and Ipon actions', () => {
+void test('keeps one visible percentage and saved/target copy per goal with accessible pencil and Ipon actions', () => {
     const markup = render(GoalList, { goals: [goal], accounts, ...callbacks });
     const visibleText = markup.replace(/<[^>]*>/g, '');
 
@@ -88,7 +88,7 @@ test('keeps one visible percentage and saved/target copy per goal with accessibl
     );
 });
 
-test('retains all goals and keyboard access when the list has more than three rows', () => {
+void test('retains all goals and keyboard access when the list has more than three rows', () => {
     const goals = Array.from({ length: 5 }, (_, index) => ({
         ...goal,
         id: index + 1,
@@ -102,7 +102,7 @@ test('retains all goals and keyboard access when the list has more than three ro
     assert.match(markup, /aria-label="Ipon for Goal 5"/);
 });
 
-test('preserves the no-goals image and Tara Ipon! action', () => {
+void test('preserves the no-goals image and Tara Ipon! action', () => {
     const markup = render(SavingsSection, {
         goals: [],
         accounts,
@@ -131,7 +131,7 @@ for (const { goalCount, saved, amount, countLabel } of [
         countLabel: 'Across 4 goals',
     },
 ]) {
-    test(`shows the F4 saved total across ${goalCount} goals`, () => {
+    void test(`shows the F4 saved total across ${goalCount} goals`, () => {
         const markup = render(SavingsSection, {
             goals: Array.from({ length: goalCount }, (_, index) => ({
                 ...goal,
@@ -148,7 +148,7 @@ for (const { goalCount, saved, amount, countLabel } of [
     });
 }
 
-test('opens a positive savings movement with a stable operation key Manila time and goal history', () => {
+void test('opens a positive savings movement with a stable operation key Manila time and goal history', () => {
     const markup = render(AllocationForm, {
         workspaceId: 1,
         accounts,
@@ -242,7 +242,7 @@ void test('savings history displays immutable endpoint labels member time and mi
     assert.doesNotMatch(markup, /<script>|>Edit<\/button>/);
 });
 
-test('keeps an accessible month selector and existing month/finance actions without the subtitle', () => {
+void test('keeps an accessible month selector and existing month/finance actions without the subtitle', () => {
     const markup = render(DashboardHeader, {
         month: '2026-12',
     });
@@ -263,17 +263,17 @@ for (const { spent, limit, percentage, fill } of [
     { spent: 0, limit: 0, percentage: 0, fill: 0 },
     { spent: 100, limit: 0, percentage: null, fill: 100 },
 ]) {
-    test(`shows truthful usage for ${spent}/${limit} and caps only the progress fill`, () => {
+    void test(`shows truthful usage for ${spent}/${limit} and caps only the progress fill`, () => {
         assert.deepEqual(budgetUsage(spent, limit), { percentage, fill });
     });
 }
 
-test('formats percentage precision without redundant decimal zeroes', () => {
+void test('formats percentage precision without redundant decimal zeroes', () => {
     assert.equal(formatBudgetPercentage(70), '70');
     assert.equal(formatBudgetPercentage(125.5), '125.5');
 });
 
-test('handles spending against a zero budget without an infinite percentage', () => {
+void test('handles spending against a zero budget without an infinite percentage', () => {
     const markup = render(BudgetList, {
         budgets: [
             {
@@ -321,7 +321,7 @@ for (const { spent, remaining, over, usage, status, fill } of [
         status: '₱2,500.00 over budget',
     },
 ]) {
-    test(`shows actual budget usage ${usage} once and reports ${status}`, () => {
+    void test(`shows actual budget usage ${usage} once and reports ${status}`, () => {
         const markup = render(BudgetList, {
             budgets: [
                 {

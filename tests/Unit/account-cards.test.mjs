@@ -22,7 +22,7 @@ function account(id, overrides = {}) {
     };
 }
 
-test('keeps provider, nickname, tracked, available, reserved amounts and Edit in the full card', () => {
+void test('keeps provider, nickname, tracked, available, reserved amounts and Edit in the full card', () => {
     const markup = renderToStaticMarkup(
         createElement(AccountCard, {
             account: account(1),
@@ -39,7 +39,7 @@ test('keeps provider, nickname, tracked, available, reserved amounts and Edit in
     assert.match(markup, /aria-hidden="true" focusable="false"/);
 });
 
-test('reuses the card for a compact balance summary without edit or reservation details', () => {
+void test('reuses the card for a compact balance summary without edit or reservation details', () => {
     const markup = renderToStaticMarkup(
         createElement(AccountCard, {
             account: account(2, { provider: 'GCash' }),
@@ -53,7 +53,7 @@ test('reuses the card for a compact balance summary without edit or reservation 
     assert.doesNotMatch(markup, /Available to spend|Set aside|<button/);
 });
 
-test('preserves negative tracked balances and zero availability without inventing reservations', () => {
+void test('preserves negative tracked balances and zero availability without inventing reservations', () => {
     const markup = renderToStaticMarkup(
         createElement(AccountCard, {
             account: account(3, {
@@ -71,7 +71,7 @@ test('preserves negative tracked balances and zero availability without inventin
 });
 
 for (const count of [0, 1, 5]) {
-    test(`renders the ${count}-account carousel state with dots only for multiple accounts`, () => {
+    void test(`renders the ${count}-account carousel state with dots only for multiple accounts`, () => {
         const accounts = Array.from({ length: count }, (_, index) =>
             account(index + 1),
         );

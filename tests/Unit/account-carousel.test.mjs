@@ -91,7 +91,7 @@ function keyboard(viewport, key, overrides = {}) {
 }
 
 for (const count of [0, 1]) {
-    test(`keeps one scroll position for ${count} accounts and ignores mouse dragging`, () => {
+    void test(`keeps one scroll position for ${count} accounts and ignores mouse dragging`, () => {
         const viewport = new Viewport(count);
         const navigation = [];
         const cleanup = setupAccountCarousel(viewport, (state) =>
@@ -108,7 +108,7 @@ for (const count of [0, 1]) {
     });
 }
 
-test('moves one card per keyboard step, clamps at both ends, and updates the active dot', () => {
+void test('moves one card per keyboard step, clamps at both ends, and updates the active dot', () => {
     const viewport = new Viewport();
     const navigation = [];
     const cleanup = setupAccountCarousel(viewport, (state) =>
@@ -143,7 +143,7 @@ test('moves one card per keyboard step, clamps at both ends, and updates the act
     cleanup();
 });
 
-test('rechecks overflow when the viewport changes between desktop and mobile sizes', () => {
+void test('rechecks overflow when the viewport changes between desktop and mobile sizes', () => {
     const viewport = new Viewport(4, 1200);
     const navigation = [];
     const cleanup = setupAccountCarousel(viewport, (state) =>
@@ -161,7 +161,7 @@ test('rechecks overflow when the viewport changes between desktop and mobile siz
     assert.equal(observer.disconnected, true);
 });
 
-test('offers distinct reachable dots when multiple cards fit and recalculates after resize', () => {
+void test('offers distinct reachable dots when multiple cards fit and recalculates after resize', () => {
     const viewport = new Viewport(4, 816);
     const pagination = [];
     const cleanup = setupAccountCarousel(viewport, (state) =>
@@ -189,7 +189,7 @@ test('offers distinct reachable dots when multiple cards fit and recalculates af
     cleanup();
 });
 
-test('selects a dot position and synchronizes the active dot in either direction', () => {
+void test('selects a dot position and synchronizes the active dot in either direction', () => {
     const viewport = new Viewport();
     const pagination = [];
     const cleanup = setupAccountCarousel(viewport, (state) =>
@@ -209,7 +209,7 @@ test('selects a dot position and synchronizes the active dot in either direction
     cleanup();
 });
 
-test('drags with the mouse, snaps on release, and suppresses only the resulting click', () => {
+void test('drags with the mouse, snaps on release, and suppresses only the resulting click', () => {
     const viewport = new Viewport();
     const cleanup = setupAccountCarousel(viewport, () => {});
 
@@ -231,7 +231,7 @@ test('drags with the mouse, snaps on release, and suppresses only the resulting 
     cleanup();
 });
 
-test('leaves touch swipes native and updates controls from the resulting scroll', () => {
+void test('leaves touch swipes native and updates controls from the resulting scroll', () => {
     const viewport = new Viewport();
     const navigation = [];
     const cleanup = setupAccountCarousel(viewport, (state) =>
@@ -253,7 +253,7 @@ test('leaves touch swipes native and updates controls from the resulting scroll'
     cleanup();
 });
 
-test('does not start a drag for secondary mouse buttons or another pointer', () => {
+void test('does not start a drag for secondary mouse buttons or another pointer', () => {
     const viewport = new Viewport();
     const cleanup = setupAccountCarousel(viewport, () => {});
 
@@ -270,7 +270,7 @@ test('does not start a drag for secondary mouse buttons or another pointer', () 
 });
 
 for (const ending of ['pointercancel', 'lostpointercapture']) {
-    test(`releases an active drag after ${ending}`, () => {
+    void test(`releases an active drag after ${ending}`, () => {
         const viewport = new Viewport();
         const cleanup = setupAccountCarousel(viewport, () => {});
 
@@ -286,7 +286,7 @@ for (const ending of ['pointercancel', 'lostpointercapture']) {
     });
 }
 
-test('supports Left, Right, Home and End without intercepting other or modified keys', () => {
+void test('supports Left, Right, Home and End without intercepting other or modified keys', () => {
     const viewport = new Viewport();
     const cleanup = setupAccountCarousel(viewport, () => {});
 
@@ -307,7 +307,7 @@ test('supports Left, Right, Home and End without intercepting other or modified 
     cleanup();
 });
 
-test('uses immediate scrolling for reduced motion and smooth scrolling otherwise', () => {
+void test('uses immediate scrolling for reduced motion and smooth scrolling otherwise', () => {
     const viewport = new Viewport();
     const cleanup = setupAccountCarousel(viewport, () => {});
 
@@ -324,7 +324,7 @@ test('uses immediate scrolling for reduced motion and smooth scrolling otherwise
     cleanup();
 });
 
-test('removes listeners and releases capture when the carousel unmounts', () => {
+void test('removes listeners and releases capture when the carousel unmounts', () => {
     const viewport = new Viewport();
     const cleanup = setupAccountCarousel(viewport, () => {});
     pointer(viewport, 'pointerdown', 300);

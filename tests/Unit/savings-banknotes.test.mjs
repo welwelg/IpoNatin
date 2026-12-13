@@ -30,7 +30,7 @@ function findComponent(node, component) {
         .find(Boolean);
 }
 
-test('renders three decorative peso bills in one SVG and stays still initially', () => {
+void test('renders three decorative peso bills in one SVG and stays still initially', () => {
     const markup = renderToStaticMarkup(react.createElement(SavingsBanknotes));
 
     assert.equal((markup.match(/<svg/g) ?? []).length, 1);
@@ -44,7 +44,7 @@ test('renders three decorative peso bills in one SVG and stays still initially',
     assert.ok(markup.includes('₱'));
 });
 
-test('restarts the bill groups only when the celebration changes', () => {
+void test('restarts the bill groups only when the celebration changes', () => {
     const first = SavingsBanknotes({ celebration: 1 });
     const same = SavingsBanknotes({ celebration: 1 });
     const next = SavingsBanknotes({ celebration: 2 });
@@ -54,7 +54,7 @@ test('restarts the bill groups only when the celebration changes', () => {
     assert.notEqual(first.props.children.key, next.props.children.key);
 });
 
-test('celebrates confirmed new funding and ignores retries withdrawals and purchases', () => {
+void test('celebrates confirmed new funding and ignores retries withdrawals and purchases', () => {
     const renderDashboard = controlledComponent('pages/dashboard');
     const renderAllocation = controlledComponent(
         'components/dashboard/allocation-form',
@@ -114,7 +114,7 @@ test('celebrates confirmed new funding and ignores retries withdrawals and purch
     }
 });
 
-test('keeps bills still on prop refresh and cancelled dialogs', () => {
+void test('keeps bills still on prop refresh and cancelled dialogs', () => {
     const renderDashboard = controlledComponent('pages/dashboard');
     const props = {
         workspace: { id: 1, name: 'Shared savings' },

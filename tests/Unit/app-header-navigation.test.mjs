@@ -9,7 +9,7 @@ for (const component of [
     'finance/accounts/show',
     'finance/transactions/edit',
 ]) {
-    test(`selects only Dashboard for ${component}`, () => {
+    void test(`selects only Dashboard for ${component}`, () => {
         assert.equal(getActiveHeaderSection(component), 'dashboard');
     });
 }
@@ -21,7 +21,7 @@ for (const component of [
     'auth/workspace-invitation',
     'auth/workspace-onboarding',
 ]) {
-    test(`selects only Workspace for ${component}`, () => {
+    void test(`selects only Workspace for ${component}`, () => {
         assert.equal(getActiveHeaderSection(component), 'workspace');
     });
 }
@@ -32,7 +32,7 @@ for (const component of [
     'settings/profile',
     'finance-tools/show',
 ]) {
-    test(`leaves both tabs unselected for ${component}`, () => {
+    void test(`leaves both tabs unselected for ${component}`, () => {
         assert.equal(getActiveHeaderSection(component), null);
     });
 }

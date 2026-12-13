@@ -40,7 +40,7 @@ for (const { progress, saved, amount, hidden } of [
     { progress: 50, saved: 5_000_000, amount: '₱50,000.00', hidden: 50 },
     { progress: 100, saved: 10_000_000, amount: '₱100,000.00', hidden: 0 },
 ]) {
-    test(`renders ${progress}% with proportional bottom-up fill and exact PHP amounts`, () => {
+    void test(`renders ${progress}% with proportional bottom-up fill and exact PHP amounts`, () => {
         const markup = renderToStaticMarkup(
             createElement(SavingsJarProgress, {
                 label: 'Emergency Fund savings progress',
@@ -66,7 +66,7 @@ for (const { progress, percentage, hidden } of [
     { progress: NaN, percentage: 0, hidden: 100 },
     { progress: Infinity, percentage: 0, hidden: 100 },
 ]) {
-    test(`keeps ${progress} progress within the jar and accessible range`, () => {
+    void test(`keeps ${progress} progress within the jar and accessible range`, () => {
         const markup = renderToStaticMarkup(
             createElement(SavingsJarProgress, {
                 label: 'Savings progress',
@@ -83,7 +83,7 @@ for (const { progress, percentage, hidden } of [
     });
 }
 
-test('keeps SVG definitions independent when several goals render together', () => {
+void test('keeps SVG definitions independent when several goals render together', () => {
     const markup = renderToStaticMarkup(
         createElement(
             'div',
