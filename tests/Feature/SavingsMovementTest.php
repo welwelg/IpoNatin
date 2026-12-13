@@ -192,13 +192,14 @@ test('goal history filters paginate deterministically retain references after re
     $url = route('finance.show', [$member->workspace, 'kind' => 'savings_in', 'savings_goal_id' => $goal->id, 'account_id' => $account->id, 'from' => '2026-12-01', 'to' => '2026-12-31', 'month' => '2026-12']);
 
     $this->get($url)->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->has('transactions.data', 15)->where('transactions.total', 17)
+        ->has('transactions.data', 10)->where('transactions.total', 17)
         ->where('transactions.data.0.id', 17)->where('transactions.data.0.creator', $member->user->name)
         ->where('transactions.data.0.goal_name', 'Trip')
         ->where('transactions.data.0.effective_at', '2026-12-12 10:30:00')
         ->where('summary.balance_minor', 100000)->where('accounts.0.balance_minor', 98300)
         ->where('transactions.next_page_url', fn ($value) => str_contains($value, 'savings_goal_id='.$goal->id) && str_contains($value, 'kind=savings_in')));
-    $this->get($url.'&page=2')->assertOk()->assertInertia(fn (Assert $page) => $page->has('transactions.data', 2)->where('transactions.data.0.id', 2));
+    $this->get($url.'&page=2')->assertOk()->assertInertia(fn (Assert $page) => $page->has('transactions.data', 7)->where('transactions.data.0.id', 7)
+        ->where('summary.balance_minor', 100000)->where('accounts.0.balance_minor', 98300));
 });
 
 test('both partners share history while outsiders foreign references and revoked retries are rejected', function () {

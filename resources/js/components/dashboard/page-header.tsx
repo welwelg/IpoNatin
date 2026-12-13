@@ -8,11 +8,11 @@ import { index as finance } from '@/routes/finance';
 
 export default function DashboardHeader({ month }: { month: string }) {
     return (
-        <div className="min-w-0 xl:max-w-96">
-            <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
+        <div className="min-w-0 lg:shrink-0">
+            <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start">
                 <Form
                     {...dashboard.form()}
-                    className="flex min-w-0 flex-wrap items-end gap-2"
+                    className="flex min-w-0 flex-wrap items-start gap-2"
                 >
                     {({ errors, processing }) => (
                         <>
@@ -27,6 +27,7 @@ export default function DashboardHeader({ month }: { month: string }) {
                                     id="dashboard-month"
                                     name="month"
                                     type="month"
+                                    className="h-8 min-w-0"
                                     defaultValue={month}
                                     required
                                     aria-invalid={Boolean(errors.month)}

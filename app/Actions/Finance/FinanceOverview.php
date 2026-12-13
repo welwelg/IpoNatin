@@ -50,7 +50,7 @@ class FinanceOverview
                 'providers' => Account::PROVIDERS,
                 'goals' => $workspace->savingsGoals()->orderBy('name')->get(['id', 'name']),
                 'categories' => $workspace->categories()->orderBy('name')->orderBy('id')->get(['id', 'name', 'kind']),
-                'transactions' => $history->orderByDesc('occurred_on')->orderByDesc('effective_at')->orderByDesc('id')->paginate(15)->withQueryString()->through(fn (Transaction $transaction): array => $transaction->activityData()),
+                'transactions' => $history->orderByDesc('occurred_on')->orderByDesc('effective_at')->orderByDesc('id')->paginate(10)->withQueryString()->through(fn (Transaction $transaction): array => $transaction->activityData()),
                 'filters' => $filters,
                 'summary' => [
                     'month' => $activity['month'],

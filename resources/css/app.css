@@ -351,6 +351,10 @@
     }
 
     @media (prefers-reduced-motion: no-preference) {
+        .savings-deposit-coin {
+            animation: savings-coin-drop 700ms ease-in 1;
+        }
+
         .goal-reached {
             animation: goal-reached 600ms ease-out 1;
         }
@@ -376,6 +380,28 @@
         45% {
             transform: translate(var(--bill-shift), var(--bill-lift))
                 rotate(var(--bill-turn));
+        }
+    }
+
+    .savings-deposit-coin {
+        opacity: 0;
+    }
+
+    @keyframes savings-coin-drop {
+        0% {
+            opacity: 0;
+            transform: translateY(0);
+        }
+        15% {
+            opacity: 1;
+        }
+        80% {
+            opacity: 1;
+            transform: translateY(42px);
+        }
+        100% {
+            opacity: 0;
+            transform: translateY(60px);
         }
     }
 

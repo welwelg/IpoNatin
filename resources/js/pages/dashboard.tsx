@@ -43,15 +43,22 @@ export default function Dashboard({
     const [editor, setEditor] = useState<Editor | null>(null);
     const [savingsCelebration, setSavingsCelebration] = useState(0);
     const [achievement, setAchievement] = useState<string | null>(null);
+    const [saving, setSaving] = useState(false);
     const closeEditor = () => setEditor(null);
 
     return (
         <>
             <Head title="Dashboard" />
             <div className="mx-auto w-full max-w-7xl space-y-4 p-4 [overflow-wrap:anywhere] md:p-6">
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    {workspace.name}
-                </h1>
+                <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <h1 className="min-w-0 text-2xl font-semibold tracking-tight">
+                        {workspace.name}
+                    </h1>
+                    <DashboardHeader month={month} />
+                </div>
+                <section aria-label="Monthly overview">
+                    <SummaryCards summary={summary} />
+                </section>
                 <SavingsSection
                     goals={goals}
                     accounts={accounts}
@@ -78,13 +85,6 @@ export default function Dashboard({
                         remain protected.
                     </p>
                 )}
-                <section
-                    aria-label="Monthly overview"
-                    className="flex min-w-0 flex-col gap-3 xl:flex-row xl:items-center"
-                >
-                    <SummaryCards summary={summary} />
-                    <DashboardHeader month={month} />
-                </section>
                 <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
                     <BudgetSection
                         budgets={budgets}
@@ -119,13 +119,35 @@ export default function Dashboard({
             <Dialog
                 open={editor !== null}
                 onOpenChange={(open) => {
-                    if (!open) {
+                    if (!open && !saving) {
                         closeEditor();
                     }
                 }}
             >
-                <DialogContent>
-                    <DialogHeader>
+                <DialogContent
+                    className={
+                        editor?.kind === 'allocation'
+                            ? 'flex flex-col gap-3 overflow-hidden p-0 sm:max-w-lg'
+                            : undefined
+                    }
+                    onEscapeKeyDown={(event) => {
+                        if (saving) {
+                            event.preventDefault();
+                        }
+                    }}
+                    onPointerDownOutside={(event) => {
+                        if (saving) {
+                            event.preventDefault();
+                        }
+                    }}
+                >
+                    <DialogHeader
+                        className={
+                            editor?.kind === 'allocation'
+                                ? 'shrink-0 px-4 pt-4 text-left sm:px-6 sm:pt-6'
+                                : undefined
+                        }
+                    >
                         <DialogTitle>
                             {editor?.kind === 'budget'
                                 ? 'Set monthly budget'
@@ -133,7 +155,13 @@ export default function Dashboard({
                                   ? 'Ipon · ' + editor.goal.name
                                   : 'Savings goal'}
                         </DialogTitle>
-                        <DialogDescription>
+                        <DialogDescription
+                            className={
+                                editor?.kind === 'allocation'
+                                    ? 'sr-only'
+                                    : undefined
+                            }
+                        >
                             Shared with your partner. Amounts are in PHP.
                         </DialogDescription>
                     </DialogHeader>
@@ -159,7 +187,13 @@ export default function Dashboard({
                             accounts={accounts}
                             categories={categories}
                             nowManila={nowManila}
-                            goal={editor.goal}
+                            goal={
+                                goals.find(
+                                    (goal) => goal.id === editor.goal.id,
+                                ) ?? editor.goal
+                            }
+                            onCancel={closeEditor}
+                            onProcessingChange={setSaving}
                             onSaved={(page) => {
                                 const result = savingsResult(page);
                                 if (result.increased) {
@@ -169,7 +203,13 @@ export default function Dashboard({
                                     setAchievement(result.achievement);
                                 }
 
-                                closeEditor();
+                                if (
+                                    page.flash?.savings &&
+                                    (page.flash.savings as { kind?: string })
+                                        .kind !== 'savings_in'
+                                ) {
+                                    closeEditor();
+                                }
                             }}
                         />
                     )}

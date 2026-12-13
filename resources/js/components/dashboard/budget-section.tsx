@@ -16,7 +16,7 @@ export default function BudgetSection({
     onEdit: (budget: Budget) => void;
 }) {
     return (
-        <Card aria-labelledby="budgets-heading">
+        <Card aria-labelledby="budgets-heading" className="gap-3">
             <CardHeader className="flex-row flex-wrap items-center justify-between gap-2">
                 <CardTitle className="min-w-0 text-lg font-bold sm:text-xl">
                     <h2 id="budgets-heading">Monthly budgets</h2>
@@ -30,7 +30,7 @@ export default function BudgetSection({
                     Set budget
                 </Button>
             </CardHeader>
-            <CardContent className="min-w-0 space-y-3">
+            <CardContent className="min-w-0">
                 <BudgetList
                     budgets={budgets}
                     categories={categories}

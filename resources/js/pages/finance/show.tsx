@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { dashboard } from '@/routes';
 import AccountCard from './account-card';
 import AccountForm from './account-form';
 import CategoryForm from './category-form';
@@ -41,6 +42,9 @@ export default function Finance({
         <>
             <Head title="Accounts & transactions" />
             <div className="mx-auto w-full max-w-7xl space-y-4 p-4 [overflow-wrap:anywhere] md:p-6">
+                <Button asChild variant="ghost" size="sm">
+                    <Link href={dashboard()}>Back to Dashboard</Link>
+                </Button>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <Heading
                         title="Accounts & transactions"
@@ -115,7 +119,7 @@ export default function Finance({
                             start tracking.
                         </p>
                     ) : (
-                        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+                        <div className="grid min-w-0 grid-cols-2 gap-2 lg:grid-cols-3 lg:gap-3">
                             {accounts.map((account) => (
                                 <AccountCard
                                     key={account.id}

@@ -158,7 +158,7 @@ test('opens a positive savings movement with a stable operation key Manila time 
         onSaved: () => {},
     });
 
-    assert.match(markup, /Goal balance/);
+    assert.match(markup, /After saving/);
     assert.match(markup, /name="operation_key"/);
     assert.match(markup, /name="effective_at"/);
     assert.match(markup, /value="2026-12-12T10:30"/);
@@ -263,7 +263,7 @@ for (const { spent, limit, percentage, fill } of [
     { spent: 0, limit: 0, percentage: 0, fill: 0 },
     { spent: 100, limit: 0, percentage: null, fill: 100 },
 ]) {
-    test(`shows truthful usage for ${spent}/${limit} and caps only the donut fill`, () => {
+    test(`shows truthful usage for ${spent}/${limit} and caps only the progress fill`, () => {
         assert.deepEqual(budgetUsage(spent, limit), { percentage, fill });
     });
 }
@@ -295,12 +295,13 @@ test('handles spending against a zero budget without an infinite percentage', ()
     assert.doesNotMatch(visibleText, /Infinity|NaN/);
 });
 
-for (const { spent, remaining, over, usage, status } of [
+for (const { spent, remaining, over, usage, status, fill } of [
     {
         spent: 700_000,
         remaining: 300_000,
         over: 0,
         usage: '70%',
+        fill: 70,
         status: '₱3,000.00 left',
     },
     {
@@ -308,6 +309,7 @@ for (const { spent, remaining, over, usage, status } of [
         remaining: 0,
         over: 0,
         usage: '100%',
+        fill: 100,
         status: '₱0.00 left',
     },
     {
@@ -315,6 +317,7 @@ for (const { spent, remaining, over, usage, status } of [
         remaining: -250_000,
         over: 250_000,
         usage: '125%',
+        fill: 100,
         status: '₱2,500.00 over budget',
     },
 ]) {
@@ -339,6 +342,11 @@ for (const { spent, remaining, over, usage, status } of [
         assert.ok(visibleText.includes(status));
         assert.match(markup, /aria-label="Edit budget for Rent"/);
         assert.doesNotMatch(visibleText, /Within budget|At the limit/);
-        assert.doesNotMatch(markup, /<progress/);
+        assert.match(
+            markup,
+            new RegExp(
+                `<progress aria-label="Rent budget usage" value="${fill}" max="100"`,
+            ),
+        );
     });
 }

@@ -7,6 +7,15 @@ const currency = new Intl.NumberFormat('en-PH', {
 
 export const formatMoney = (minor: number) => currency.format(minor / 100);
 
+export function parseMoneyInput(value: string): number | null {
+    if (!/^\d{1,9}(?:\.\d{1,2})?$/.test(value)) {
+        return null;
+    }
+
+    const [pesos, centavos = ''] = value.split('.');
+    return Number(pesos) * 100 + Number(centavos.padEnd(2, '0'));
+}
+
 export function moneyInput(minor: number): string {
     const absolute = Math.abs(minor);
     return `${minor < 0 ? '-' : ''}${Math.trunc(absolute / 100)}.${String(absolute % 100).padStart(2, '0')}`;

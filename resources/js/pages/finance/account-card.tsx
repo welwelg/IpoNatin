@@ -16,8 +16,8 @@ export default function AccountCard({
     return (
         <Card
             className={cn(
-                'virtual-account-card relative isolate h-full min-w-0 gap-5 overflow-hidden border-0 p-5 [overflow-wrap:anywhere] text-account-foreground shadow-none',
-                compact ? 'min-h-48' : 'min-h-60',
+                'virtual-account-card relative isolate h-full min-w-0 overflow-hidden border-0 [overflow-wrap:anywhere] text-account-foreground shadow-none',
+                compact ? 'min-h-48 gap-5 p-5' : 'gap-2 p-3 sm:p-4',
             )}
             data-provider={account.provider}
         >
@@ -31,10 +31,18 @@ export default function AccountCard({
                 <path d="M0 0H252C248 28 223 38 191 49L55 94C31 102 12 94 0 81Z" />
                 <path d="M205 240L195 212C187 182 202 159 231 153L357 128C380 123 397 139 400 148V240Z" />
             </svg>
-            <div className="flex min-w-0 items-start gap-3">
+            <div
+                className={cn(
+                    'flex min-w-0 items-start',
+                    compact ? 'gap-3' : 'gap-2',
+                )}
+            >
                 <svg
                     viewBox="0 0 32 24"
-                    className="mt-0.5 h-6 w-8 shrink-0 fill-account-chip stroke-overlay"
+                    className={cn(
+                        'mt-0.5 shrink-0 fill-account-chip stroke-overlay',
+                        compact ? 'h-6 w-8' : 'h-4.5 w-6',
+                    )}
                     strokeWidth="1"
                     aria-hidden="true"
                     focusable="false"
@@ -45,27 +53,31 @@ export default function AccountCard({
                         fill="none"
                     />
                 </svg>
-                <p className="min-w-0 flex-1 pt-1 text-xs font-semibold">
+                <p
+                    className={cn(
+                        'min-w-0 flex-1 text-xs font-semibold',
+                        compact && 'pt-1',
+                    )}
+                >
                     {account.provider}
                 </p>
-                {onEdit && (
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        className="shrink-0 border-current/40 bg-transparent text-inherit hover:bg-account-on-strong/15 hover:text-inherit focus-visible:ring-current dark:border-current/40 dark:bg-transparent dark:hover:bg-account-on-strong/15"
-                        onClick={onEdit}
-                        aria-label={`Edit account ${account.nickname}`}
-                    >
-                        Edit
-                    </Button>
-                )}
             </div>
-            <h3 className="min-w-0 text-xl leading-snug font-semibold tracking-tight sm:text-2xl">
+            <h3
+                className={cn(
+                    'min-w-0 leading-snug font-semibold tracking-tight',
+                    compact ? 'text-xl sm:text-2xl' : 'text-sm sm:text-base',
+                )}
+            >
                 {account.nickname}
             </h3>
             <div className="mt-auto min-w-0 space-y-1">
                 <p className="text-xs">Tracked balance</p>
-                <p className="text-xl leading-tight font-semibold tracking-tight">
+                <p
+                    className={cn(
+                        'leading-tight font-semibold tracking-tight tabular-nums',
+                        compact ? 'text-xl' : 'text-base sm:text-lg',
+                    )}
+                >
                     {formatMoney(account.balance_minor)}
                 </p>
                 {!compact && (
@@ -82,6 +94,17 @@ export default function AccountCard({
                     </div>
                 )}
             </div>
+            {onEdit && (
+                <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 shrink-0 self-end border-current/40 bg-transparent px-2 text-xs text-inherit hover:bg-account-on-strong/15 hover:text-inherit focus-visible:ring-current dark:border-current/40 dark:bg-transparent dark:hover:bg-account-on-strong/15"
+                    onClick={onEdit}
+                    aria-label={`Edit account ${account.nickname}`}
+                >
+                    Edit
+                </Button>
+            )}
         </Card>
     );
 }

@@ -1,14 +1,9 @@
-import * as inertia from '@inertiajs/react';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
-import { compileFunction } from 'node:vm';
 import * as react from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import ts from 'typescript';
 import {
+    loadControlledComponent as controlledComponent,
     loadReactComponent,
     loadReactModule,
 } from '../Fixtures/load-react-component.mjs';
@@ -22,58 +17,6 @@ const SavingsSection = loadReactComponent(
 const AllocationForm = loadReactComponent(
     'components/dashboard/allocation-form',
 );
-
-function controlledComponent(path) {
-    const url = new URL(`../../resources/js/${path}.tsx`, import.meta.url);
-    const require = createRequire(url);
-    const state = [];
-    let cursor = 0;
-    const hooks = {
-        ...react,
-        useState(initial) {
-            const index = cursor++;
-            if (!(index in state)) {
-                state[index] = initial;
-            }
-            return [
-                state[index],
-                (next) => {
-                    state[index] =
-                        typeof next === 'function' ? next(state[index]) : next;
-                },
-            ];
-        },
-    };
-    const module = { exports: {} };
-    const { outputText } = ts.transpileModule(readFileSync(url, 'utf8'), {
-        compilerOptions: {
-            module: ts.ModuleKind.CommonJS,
-            jsx: ts.JsxEmit.ReactJSX,
-        },
-    });
-    compileFunction(outputText, ['require', 'module', 'exports'], {
-        filename: fileURLToPath(url),
-    })(
-        (specifier) => {
-            if (specifier === 'react') {
-                return hooks;
-            }
-            if (specifier === '@inertiajs/react') {
-                return inertia;
-            }
-            return specifier.startsWith('@/')
-                ? loadReactModule(specifier.slice(2))
-                : require(specifier);
-        },
-        module,
-        module.exports,
-    );
-
-    return (props) => {
-        cursor = 0;
-        return module.exports.default(props);
-    };
-}
 
 function findComponent(node, component) {
     if (!react.isValidElement(node)) {
@@ -159,7 +102,10 @@ test('celebrates confirmed new funding and ignores retries withdrawals and purch
             findComponent(tree, SavingsSection).props.celebration,
             celebration,
         );
-        assert.equal(findComponent(tree, AllocationForm), undefined);
+        assert.equal(
+            Boolean(findComponent(tree, AllocationForm)),
+            kind === 'savings_in',
+        );
         tree = renderDashboard(props);
         assert.equal(
             findComponent(tree, SavingsSection).props.celebration,

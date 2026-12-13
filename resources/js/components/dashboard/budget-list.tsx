@@ -1,8 +1,8 @@
 import { formatMoney } from '@/pages/finance/format';
 import type { Category } from '@/pages/finance/types';
-import BudgetDonut from './budget-donut';
 import { budgetUsage, formatBudgetPercentage } from './budget-usage';
 import EditIconButton from './edit-icon-button';
+import ProgressMeter from './progress-meter';
 import type { Budget } from './types';
 
 export default function BudgetList({
@@ -23,7 +23,7 @@ export default function BudgetList({
         );
     }
     return (
-        <ul className="min-w-0 divide-y divide-border">
+        <ul className="min-w-0 divide-y divide-border rounded-lg border px-3 py-2">
             {budgets.map((budget) => {
                 const name =
                     categories.find(
@@ -36,45 +36,46 @@ export default function BudgetList({
                 return (
                     <li
                         key={budget.id}
-                        className="min-w-0 space-y-2 py-3 first:pt-0 last:pb-0"
+                        className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0"
                     >
-                        <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border bg-muted px-2 py-1">
-                            <h3 className="min-w-0 flex-1 text-sm font-semibold">
-                                {name}
-                            </h3>
-                            <EditIconButton
-                                label={'Edit budget for ' + name}
-                                onClick={() => onEdit(budget)}
+                        <div className="grid min-w-0 gap-1">
+                            <div className="flex min-w-0 items-center justify-between gap-2">
+                                <h3 className="min-w-0 flex-1 text-sm font-semibold wrap-anywhere">
+                                    {name}
+                                </h3>
+                                <EditIconButton
+                                    label={'Edit budget for ' + name}
+                                    onClick={() => onEdit(budget)}
+                                />
+                            </div>
+                            <ProgressMeter
+                                label={`${name} budget usage`}
+                                value={usage.fill}
+                                max={100}
                             />
-                        </div>
-                        <div className="flex min-w-0 items-center justify-between gap-3 py-2">
-                            <div className="min-w-0 flex-1 space-y-1">
-                                <p className="text-3xl leading-tight font-bold">
-                                    {usage.percentage === null
-                                        ? '—'
-                                        : formatBudgetPercentage(
-                                              usage.percentage,
-                                          ) + '%'}
-                                </p>
-                                <p className="text-xs text-muted-foreground">
-                                    {usage.percentage === null
-                                        ? 'Percentage unavailable for a zero budget'
-                                        : 'of budget used'}
-                                </p>
-                                <p className="pt-1 text-xs">
-                                    {formatMoney(budget.spent_minor)} of{' '}
-                                    {formatMoney(budget.limit_minor)} spent
-                                </p>
-                                <p className="text-xs text-muted-foreground">
+                            <p className="text-xs wrap-anywhere">
+                                {formatMoney(budget.spent_minor)} of{' '}
+                                {formatMoney(budget.limit_minor)} spent,{' '}
+                                <span className="text-muted-foreground">
                                     {budget.over_minor > 0
                                         ? formatMoney(budget.over_minor) +
                                           ' over budget'
                                         : formatMoney(budget.remaining_minor) +
                                           ' left'}
+                                </span>
+                            </p>
+                            {usage.percentage === null && (
+                                <p className="text-xs text-muted-foreground">
+                                    Percentage unavailable for a zero budget
                                 </p>
-                            </div>
-                            <BudgetDonut fill={usage.fill} />
+                            )}
                         </div>
+                        <p className="text-xl leading-tight font-bold tabular-nums">
+                            {usage.percentage === null
+                                ? '—'
+                                : formatBudgetPercentage(usage.percentage) +
+                                  '%'}
+                        </p>
                     </li>
                 );
             })}

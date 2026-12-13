@@ -326,17 +326,43 @@ test('history filters include both transfer accounts and fee categories while ke
     $this->get(route('finance.show', [$workspace, 'to' => '2026-12-31', 'month' => '2026-12']))->assertOk()->assertInertia(fn (Assert $page) => $page->has('transactions.data', 1)->where('summary.income_minor', 2000)->where('summary.expense_minor', 0));
 });
 
-test('history uses stable pagination and preserves filters on later pages', function () {
+test('history serves ten records per page with stable filters and full financial totals', function () {
     $membership = WorkspaceMembership::factory()->create();
     $workspace = $membership->workspace;
-    $account = Account::factory()->for($workspace)->create();
+    $account = Account::factory()->for($workspace)->create(['opening_balance_minor' => 10000]);
     $category = Category::factory()->for($workspace)->create(['kind' => 'income']);
     financeSignIn($this, $membership);
     foreach (range(1, 16) as $number) {
         $this->post(route('workspaces.transactions.store', $workspace), financePayload($account, $category, ['amount' => '1', 'note' => 'Record '.$number]))->assertSessionHasNoErrors();
     }
+    $expense = Category::factory()->for($workspace)->create(['kind' => 'expense']);
+    $this->post(route('workspaces.transactions.store', $workspace), financePayload($account, $expense, ['amount' => '2']))->assertSessionHasNoErrors();
+    $filters = ['kind' => 'income', 'account_id' => $account->id, 'category_id' => $category->id,
+        'from' => '2026-12-01', 'to' => '2026-12-31', 'month' => '2026-12'];
 
-    $this->get(route('finance.show', [$workspace, 'kind' => 'income', 'page' => 2]))->assertOk()->assertInertia(fn (Assert $page) => $page->has('transactions.data', 1)->where('transactions.data.0.note', 'Record 1')->where('transactions.total', 16)->where('transactions.current_page', 2)->where('filters.kind', 'income'));
+    $firstPage = $this->get(route('finance.show', [$workspace, ...$filters]))->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->has('transactions.data', 10)->where('transactions.per_page', 10)->where('transactions.last_page', 2)
+        ->where('transactions.data.0.note', 'Record 16')->where('transactions.data.9.note', 'Record 7')
+        ->where('transactions.total', 16)->where('transactions.current_page', 1)->where('transactions.prev_page_url', null)
+        ->where('summary.balance_minor', 11400)->where('summary.income_minor', 1600)->where('summary.expense_minor', 200)
+        ->where('accounts.0.balance_minor', 11400));
+    $nextUrl = $firstPage->inertiaProps('transactions.next_page_url');
+    parse_str(parse_url($nextUrl, PHP_URL_QUERY), $nextQuery);
+    expect($nextQuery)->toMatchArray([...$filters, 'account_id' => (string) $account->id, 'category_id' => (string) $category->id, 'page' => '2']);
+
+    $secondPage = $this->get($nextUrl)->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->has('transactions.data', 6)->where('transactions.data.0.note', 'Record 6')->where('transactions.data.5.note', 'Record 1')
+        ->where('transactions.total', 16)->where('transactions.current_page', 2)->where('transactions.next_page_url', null)
+        ->where('filters.kind', 'income')->where('filters.month', '2026-12')
+        ->where('summary.balance_minor', 11400)->where('summary.income_minor', 1600)->where('summary.expense_minor', 200)
+        ->where('accounts.0.balance_minor', 11400));
+    parse_str(parse_url($secondPage->inertiaProps('transactions.prev_page_url'), PHP_URL_QUERY), $previousQuery);
+    expect($previousQuery)->toMatchArray([...$nextQuery, 'page' => '1']);
+
+    $this->get(route('finance.show', [$workspace, ...$filters, 'kind' => 'expense', 'category_id' => $expense->id, 'page' => 1]))
+        ->assertOk()->assertInertia(fn (Assert $page) => $page->has('transactions.data', 1)->where('transactions.total', 1)
+        ->where('transactions.current_page', 1)->where('transactions.last_page', 1)
+        ->where('summary.income_minor', 1600)->where('summary.expense_minor', 200));
 });
 
 test('categories are shared scoped unique and checked by transaction kind', function () {

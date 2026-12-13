@@ -38,6 +38,7 @@ export default function HistoryFilters({
         >
             {({ errors, processing }) => (
                 <>
+                    <input type="hidden" name="page" value="1" />
                     <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                         <SelectField
                             name="kind"

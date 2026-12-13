@@ -9,12 +9,16 @@ export default function SavingsJarProgress({
     saved,
     target,
     compact = false,
+    jarOnly = false,
+    celebration = 0,
 }: {
     label: string;
     progress: number;
     saved: number;
     target: number;
     compact?: boolean;
+    jarOnly?: boolean;
+    celebration?: number;
 }) {
     const id = useId();
     const percentage = Number.isFinite(progress)
@@ -58,6 +62,21 @@ export default function SavingsJarProgress({
                     />
                 </clipPath>
             </defs>
+            {celebration > 0 && (
+                <g
+                    key={celebration}
+                    className="savings-deposit-coin"
+                    aria-hidden="true"
+                >
+                    <circle
+                        cx="72"
+                        cy="-12"
+                        r="10"
+                        className="fill-savings-jar-coin stroke-savings-jar-outline"
+                        strokeWidth="2"
+                    />
+                </g>
+            )}
             <ellipse
                 cx="72"
                 cy="146"
@@ -107,7 +126,7 @@ export default function SavingsJarProgress({
         </svg>
     );
 
-    if (compact) {
+    if (compact || jarOnly) {
         return jar;
     }
 
